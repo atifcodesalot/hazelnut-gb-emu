@@ -176,9 +176,10 @@ class SessionController:
         pygame.K_RETURN: 7,  # Start
     }
 
-    def __init__(self, gbscaler=1, color=False, dmg_palette=None):
-        self.init_gameboy(color=color)
+    def __init__(self, gbscaler=1, color=False, dmg_palette=None, sound=True):
         self.color = color
+        self.sound = sound  
+        self.init_gameboy(color=color)
         self.init_cart()
         self.game_name = self.cartridge.title
         self.check_implementations(
@@ -213,6 +214,9 @@ class SessionController:
             self.gameboy = GameboyColor()
         else:
             self.gameboy = Gameboy()
+
+        if not self.sound:
+            self.gameboy.APU.audio_on = lambda: False
     
     def init_cart(self):
         file = self.get_rom_file()

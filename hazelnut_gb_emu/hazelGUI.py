@@ -18,13 +18,15 @@ class hazelGUI:
         self.runtime = runtime
         self.size = size
 
+        self.gbscale = 1
         self.gbc = False
+        self.snd_enabled = True
         self.init_root()
         self.init_select_rom_btn()
         self.curent_session = None
 
-        self.gbscale = 1
         
+
         self.dmg_palette = list(GB_LCD_PALETTE)
         # self.init_instructions()
         self.init_options()
@@ -43,11 +45,13 @@ class hazelGUI:
         self.root = tk.Tk()
         self.root.title(__package__)
         self.root.geometry(f"{self.size[0]}x{self.size[1]}")
-        roottext = '\n'.join([
-            f"Hazelnut Gameboy (Color) Emulator Version {__version__}",
-            f"Runtime: {self.runtime}",
-            f"Emulator: {'GameBoy Color (CGB)' if self.gbc else 'GameBoy (DMG)'}"
-        ])
+        roottext = "\n".join(
+            [
+                f"Hazelnut Gameboy (Color) Emulator Version {__version__}",
+                f"Runtime: {self.runtime}",
+                f"Emulator: {'GameBoy Color (CGB)' if self.gbc else 'GameBoy (DMG)'}",
+            ]
+        )
         self.rootlabel = ttk.Label(self.root, text=roottext)
         self.rootlabel.pack(pady=10)
 
@@ -81,10 +85,19 @@ class hazelGUI:
         )
         self.options_cavity.pack_propagate(False)
         self.options_cavity.pack(pady=20, padx=10, side=tk.LEFT)
+
         self.cgb_checkbox = tk.Checkbutton(
             self.options_cavity, text="GameBoy Color", command=self.toggle_gbc
         )
         self.cgb_checkbox.pack(pady=10)
+
+        self.svar = tk.BooleanVar(value=True)
+        self.snd_checkbox = self.cgb_checkbox = tk.Checkbutton(
+            self.options_cavity, text="Sound emulation", command=self.toggle_sound,
+            variable=self.svar
+        )
+        self.cgb_checkbox.pack(pady=4)
+
         self.gbscaler = ttk.Scale(
             self.options_cavity,
             from_=1,
@@ -92,7 +105,7 @@ class hazelGUI:
             orient=tk.HORIZONTAL,
             command=self.set_gbscale,
         )
-        self.gbscaler.pack(pady=10)
+        self.gbscaler.pack(pady=15)
         self.gbscaler_label = ttk.Label(
             self.options_cavity, text=f"GB Scale: {self.gbscale}"
         )
@@ -136,11 +149,13 @@ class hazelGUI:
 
     def toggle_gbc(self):
         self.gbc = not self.gbc
-        roottext = '\n'.join([
-                    f"Hazelnut Gameboy (Color) Emulator Version {__version__}",
-                    f"Runtime: {self.runtime}",
-                    f"Emulator: {'GameBoy Color (CGB)' if self.gbc else 'GameBoy (DMG)'}"
-        ])
+        roottext = "\n".join(
+            [
+                f"Hazelnut Gameboy (Color) Emulator Version {__version__}",
+                f"Runtime: {self.runtime}",
+                f"Emulator: {'GameBoy Color (CGB)' if self.gbc else 'GameBoy (DMG)'}",
+            ]
+        )
         self.rootlabel.config(text=roottext)
         if self.gbc:
             for i in range(4):
@@ -153,6 +168,9 @@ class hazelGUI:
                 pal_btn = getattr(self, f"dmgpal{i+1}_btn")
                 pal_btn.pack(pady=5)
             self.resetpal_btn.pack(pady=10)
+
+    def toggle_sound(self):
+        self.snd_enabled = not self.snd_enabled
 
     def init_utilities(self):
         self.utilities_cavity = ttk.LabelFrame(self.root, text="Utilities")
@@ -192,7 +210,7 @@ class hazelGUI:
     def start_session(self):
         rgbpal = [s2rgb(color) for color in self.dmg_palette]
         self.curent_session = SessionController(
-            self.gbscale, self.gbc, dmg_palette=rgbpal
+            self.gbscale, self.gbc, dmg_palette=rgbpal, sound=self.snd_enabled
         )
         self.curent_session.start()
 
