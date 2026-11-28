@@ -57,7 +57,7 @@ on windows:
 ```py -m pip install pygame```
 
 
-#### Run ROMS
+#### Run the package
 On the repo root directory:
 Unix (Darwin or Linux):
 ```python3 -m hazelnut_gb_emu```
@@ -71,36 +71,6 @@ Windows:
 
 Once again if you want to play GBC:
 ```py -m hazelnut_gb_emu --color```
-
-After you choose if you want to play Gameboy Color or gameboy by providing a `--color` or `--cgb` flag 
-in the command line,  (Note: The gameboy color is backwards compatible with the gameboy roms as well.)
-you can then choose if you want to download and use PyPy, by pressing y or n then enter,
-afterwards choose a ROM file to play, simple enough!
-
-#### Scaling
-You can also choose to scale the emulator window (which will also scale the gameboy lcd) by:
-
-```py -m hazelnut_gb_emu --scale [SCALE NUMBER]```
-
-For example, if you want no scaling and to play GameBoy Color (in Windows):
-
-```py -m hazelnut_gb_emu --scale 1 --color```
-
-or: 
-
-```py -m hazelnut_gb_emu -s 1 -c```
-
-The default scaling factor is 2.
-
-#### How to play with sound
-There is still no sound on the main branch, but the APU is functional enough to be played with.
-To play with sound:
-```
-git checkout sound
-git pull
-```
-
-Then follow the same instructions above.
 
 
 ## Info on the emulator, disclaimers
