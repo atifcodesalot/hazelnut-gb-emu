@@ -173,10 +173,10 @@ class hazelGUI:
         dir_ = filedialog.askdirectory()
         if not dir_:
             return
-        backup_path = os.path.join(dir_, backup_name)
-        if not os.path.exists(backup_path):
-            logger.error(f"No such directory {backup_path}")
+        if not os.path.exists(dir_):
+            logger.error(f"No such directory {dir_}")
             return
+        backup_path = os.path.join(dir_, backup_name)
         shutil.copytree(SessionController.save_path, backup_path)
 
     def start_session(self):
