@@ -174,8 +174,8 @@ class hazelGUI:
         if not dir_:
             return
         backup_path = os.path.join(dir_, backup_name)
-        print(backup_path)
         if not os.path.exists(backup_path):
+            logger.error(f"No such directory {backup_path}")
             return
         shutil.copytree(SessionController.save_path, backup_path)
 
