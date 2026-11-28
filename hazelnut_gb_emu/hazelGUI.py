@@ -10,7 +10,6 @@ import webbrowser
 import shutil
 import os
 
-
 WEB_ROM = "https://www.romsgames.net/roms/gameboy/"
 
 
@@ -19,12 +18,13 @@ class hazelGUI:
         self.runtime = runtime
         self.size = size
 
+        self.gbc = False
         self.init_root()
         self.init_select_rom_btn()
         self.curent_session = None
 
         self.gbscale = 1
-        self.gbc = False
+        
         self.dmg_palette = list(GB_LCD_PALETTE)
         # self.init_instructions()
         self.init_options()
@@ -43,7 +43,11 @@ class hazelGUI:
         self.root = tk.Tk()
         self.root.title(__package__)
         self.root.geometry(f"{self.size[0]}x{self.size[1]}")
-        roottext = f"Hazelnut Gameboy (Color) Emulator Version {__version__}\nRuntime: {self.runtime}"
+        roottext = '\n'.join([
+            f"Hazelnut Gameboy (Color) Emulator Version {__version__}",
+            f"Runtime: {self.runtime}",
+            f"Emulator: {'GameBoy Color (CGB)' if self.gbc else 'GameBoy (DMG)'}"
+        ])
         self.rootlabel = ttk.Label(self.root, text=roottext)
         self.rootlabel.pack(pady=10)
 
@@ -132,6 +136,12 @@ class hazelGUI:
 
     def toggle_gbc(self):
         self.gbc = not self.gbc
+        roottext = '\n'.join([
+                    f"Hazelnut Gameboy (Color) Emulator Version {__version__}",
+                    f"Runtime: {self.runtime}",
+                    f"Emulator: {'GameBoy Color (CGB)' if self.gbc else 'GameBoy (DMG)'}"
+        ])
+        self.rootlabel.config(text=roottext)
         if self.gbc:
             for i in range(4):
                 pal_btn = getattr(self, f"dmgpal{i+1}_btn")
