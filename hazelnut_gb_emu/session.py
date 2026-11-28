@@ -176,7 +176,7 @@ class SessionController:
         pygame.K_RETURN: 7,  # Start
     }
 
-    def __init__(self, gbscaler=1, color=False):
+    def __init__(self, gbscaler=1, color=False, dmg_palette=None):
         self.init_gameboy(color=color)
         self.color = color
         self.init_cart()
@@ -201,6 +201,12 @@ class SessionController:
         ## emulation related flags
         self.gonna_reset_gb = False
         self.emulation_paused = False
+
+        
+        if dmg_palette and not self.color:
+            ppu = self.gameboy.PPU
+            for i in range(4):
+                ppu.pgdisplay.set_palette_at(i, dmg_palette[i])
         
     def init_gameboy(self, color=False):
         if color:
