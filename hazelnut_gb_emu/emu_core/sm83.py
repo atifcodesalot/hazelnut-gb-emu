@@ -585,6 +585,8 @@ class SM83(CPU):
     def exe_INS_RET(self, ins: GameboyInstruction):
         ins.cycles = 20
         if ins.raw == 0xC9:
+            # unconditional ret
+            ins.cycles = 16
             return self.return__()
         if ins.raw == 0xC0:
             if not self.flags[0]:
