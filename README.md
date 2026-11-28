@@ -91,7 +91,7 @@ All of the games (200+) that were tested for GBC is still functional though.
 - As mentioned, this emulator is currently not clock or machine cycle accurate: it does not emulate GameBoy hardware in full accuraccy, but emulates almost all commercial games functionally correct.
 - MBC1, MBC2, MBC3 (with RTC registers) and MBC5 are implemented for bank switching (MBC6, MBC7 is next :yum:).
 - It may run slower than the actual gameboy with [CPython](https://en.wikipedia.org/wiki/CPython) (60 fps normally), except if you use PyPy, then it can run x8 with ease.
-- The APU unit is still in development.
+- The APU unit is still in development, but functional.
 
 ## Credits and AI usage
 %99 of the code and the full CPU, PPU implementations for the Gameboy and Gameboy Color are written by me only. Rarely, some functions were refactored, enchanced by AI: no code was generated from scratch, or no agentic code was used.
