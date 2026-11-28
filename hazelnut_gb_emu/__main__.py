@@ -18,7 +18,7 @@ def main():
         except subprocess.CalledProcessError:
             logger.info("Shutting down.")
             sys.exit("Bye bye!")
-    gui = hazelGUI(RUNTIME, (400, 500))
+    gui = hazelGUI(RUNTIME, (400, 550))
     gui.start()
 
 
