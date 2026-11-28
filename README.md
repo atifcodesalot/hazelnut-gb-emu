@@ -62,15 +62,12 @@ On the repo root directory:
 Unix (Darwin or Linux):
 ```python3 -m hazelnut_gb_emu```
 
-If you want to play gameboy color:
-```python3 -m hazelnut_gb_emu --color```
 
 Windows:
 
 ```py -m hazelnut_gb_emu```
 
-Once again if you want to play GBC:
-```py -m hazelnut_gb_emu --color```
+You will be prompted to my awesome GUI.
 
 
 ## Info on the emulator, disclaimers
