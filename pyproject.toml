@@ -39,5 +39,8 @@ hazelnut = "hazelnut_gb_emu.__main__:main"
 [tool.setuptools]
 py-modules = ["pypy_setup"]
 
+[tool.setuptools.package-data]
+"hazelnut_gb_emu.emu_core" = ["Opcodes.json"]
+
 [tool.setuptools.packages.find]
 include = ["hazelnut_gb_emu*"]

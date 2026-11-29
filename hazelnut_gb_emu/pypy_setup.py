@@ -8,7 +8,9 @@ import hashlib
 import platform
 import logging
 
-from . import RESOURCE_PATH
+# TODO: refactor this module
+
+from . import RESOURCE_PATH, HOME_PATH, __version__
 
 logging.basicConfig(level=logging.INFO)
 setup_logger = logging.getLogger("PyPy-setup")
@@ -138,6 +140,7 @@ def install_pypy():
     setup_logger.info(f"Now unpacking {fn}...")
     shutil.unpack_archive(fn, extract_dir=".")
     arc.close()
+    os.chdir(HOME_PATH)
     return True
 
 
@@ -154,19 +157,47 @@ def find_pypy3():
 
 
 def install_packages(pypy):
-    result = subprocess.run(
+    pgresult = subprocess.run(
         [pypy, "-c", "import pygame"],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
 
-    if result.returncode != 0:
+    if pgresult.returncode != 0:
         subprocess.run([pypy, "-m", "ensurepip"], check=True)
-        subprocess.run([
-            pypy, "-m", "pip", "install",
-            "--only-binary=:all:",
-            "pygame-ce==2.5.8",
-        ], check=True)
+        subprocess.run(
+            [
+                pypy,
+                "-m",
+                "pip",
+                "install",
+                "--only-binary=:all:",
+                "pygame-ce==2.5.8",
+            ],
+            check=True,
+        )
+
+    mypackage = f"hazelnut-gb-emu=={__version__}"
+    hresult = subprocess.run(
+            [pypy, "-c", "import hazelnut_gb_emu"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+    )
+
+    # install hazelnut for the custom runtime
+    if hresult.returncode != 0:
+        subprocess.run(
+            [
+                pypy,
+                "-m",
+                "pip",
+                "install",
+                "--index-url",
+                mypackage,
+                "--no-deps",
+            ],
+            check=True,
+        )
 
 
 def rerun(pypy, *flags):
@@ -183,7 +214,7 @@ def rerun(pypy, *flags):
 
 def try_pypy(*flags):
     installed = False
-    if os.path.exists(".runtime"):
+    if os.path.exists(RUNTIME_DIR):
         # runtime path exists
         pypy = find_pypy3()
         installed = os.path.exists(pypy)
