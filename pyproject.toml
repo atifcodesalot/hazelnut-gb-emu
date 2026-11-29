@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hazelnut-gb-emu"
+version = "0.1.0"
+description = "A Game Boy and Game Boy Color emulator written in pure Python."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+
+dependencies = [ 
+    "pygame-ce==2.5.8"
+]
+
+keywords = [
+    "gameboy",
+    "emulator",
+    "gameboy-color",
+    "retrogaming"
+]
+
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: Implementation :: PyPy",
+    "Topic :: Games/Entertainment"
+]
+
+[project.urls]
+Homepage = "https://github.com/atifcodesalot/hazelnut-gb-emu"
+Issues = "https://github.com/atifcodesalot/hazelnut-gb-emu/issues"
+
+[project.scripts]
+hazelnut = "hazelnut_gb_emu.__main__:main"
+
+[tool.setuptools]
+py-modules = ["pypy_setup"]
+
+[tool.setuptools.packages.find]
+include = ["hazelnut_gb_emu*"]
