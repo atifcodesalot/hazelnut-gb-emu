@@ -3,6 +3,7 @@ from tkinter import ttk, colorchooser, filedialog
 from hazelnut_gb_emu.emu_core.auxiliary import string_to_rgb as s2rgb
 from hazelnut_gb_emu.emu_core import GB_LCD_PALETTE, __version__
 from .session import *
+from .linkcable import *
 
 import platform
 import subprocess
@@ -24,8 +25,6 @@ class hazelGUI:
         self.init_root()
         self.init_select_rom_btn()
         self.curent_session = None
-
-        
 
         self.dmg_palette = list(GB_LCD_PALETTE)
         # self.init_instructions()
@@ -93,8 +92,10 @@ class hazelGUI:
 
         self.svar = tk.BooleanVar(value=True)
         self.snd_checkbox = self.cgb_checkbox = tk.Checkbutton(
-            self.options_cavity, text="Sound emulation", command=self.toggle_sound,
-            variable=self.svar
+            self.options_cavity,
+            text="Sound emulation",
+            command=self.toggle_sound,
+            variable=self.svar,
         )
         self.cgb_checkbox.pack(pady=4)
 
@@ -188,7 +189,17 @@ class hazelGUI:
             self.utilities_cavity, text="Find ROMS", command=self.browse_roms
         )
 
-        self.browserom_btn.pack(pady=10)
+    def start_linkcli(self):
+        if self.curent_session is None:
+            return
+        link = GameBoyLink(self.curent_session.gameboy)
+        link.init_link()
+
+    def start_linkserv(self):
+        if self.curent_session is None:
+            return
+        link = GameBoyLink(self.curent_session.gameboy, master=True)
+        link.init_link()
 
     def browse_roms(self):
         webbrowser.open(WEB_ROM)

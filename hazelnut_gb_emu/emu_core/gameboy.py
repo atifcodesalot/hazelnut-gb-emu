@@ -5,10 +5,7 @@ from .cartridge import Cartridge
 from .auxiliary import BO
 from .sound import *
 
-import time
-
-pyclock = pygame.time.Clock()
-
+import socket
 
 # The gameboy class
 # manages master functionalities such as timer ticks;
@@ -19,6 +16,8 @@ pyclock = pygame.time.Clock()
 
 
 class Gameboy:
+    link_port = 8834
+
     def __init__(self):
         self.screen = None
         self.input_state = 255
@@ -45,7 +44,24 @@ class Gameboy:
 
         self.pyclock = pygame.time.Clock()
 
-        self.serial_clock = 1 << 13
+        self.serial_clock = (1 << 13) >> 4
+
+        self.sock = socket.socket()
+        self.linked = None
+        self.linkaddr = None
+
+    def link_listen(self):
+        self.sock.bind(("0.0.0.0", self.link_port))
+        self.sock.listen(1)
+        self.linked, self.linkaddr = self.sock.accept()
+        return self.linked
+
+    def link_connect(self, addr):
+        self.sock.connect(addr)
+        self.sock.send(b"HAZELLINK!")
+        ok = self.sock.recv(3)
+        if ok == b"OK!":
+            self.linked = True
 
     def turn_on_LCD(self):
         self.memctl[0xFF40] = 0x91
@@ -102,7 +118,7 @@ class Gameboy:
 
             if self.OAM_DMA:
                 self.handle_OAM_DMA(ins_cycles)
-                
+
             if self.APU.audio_on():
                 old = self.pending_APU_cycles
                 self.pending_APU_cycles += ins_cycles
@@ -139,8 +155,8 @@ class Gameboy:
         SC = self.memctl.io_registers[0xFF02]
         if (SC & 0x81) != 0x81:
             return
-        old = self.cycles // 0x200
-        new = (self.cycles + elapsed) // 0x200
+        old = self.cycles // self.serial_clock
+        new = (self.cycles + elapsed) // self.serial_clock
         falls = new - old
         for _ in range(falls):
             self.shift_SB()
@@ -165,11 +181,20 @@ class Gameboy:
         self.serial_timer = (self.serial_timer + 1) % 8
 
     def send_serial_bit(self, bit):
-        # stub
-        pass
+        if self.linked is None:
+            # no link connection
+            return
+        elif self.linked is True:
+            # connected, slave
+            self.sock.send(bytes([bit]))
+        else:
+            # connected, master
+            self.linked.send(bytes([bit]))
 
     def get_serial_bit(self):
-        return 1
+        if not self.linked:
+            return 1
+        return self.linked.recv(1)[0]
 
     def start_OAM_DMA(self):
         # logger.debug("starting OAM DMA...")
@@ -217,7 +242,7 @@ class Gameboy:
                 self.PPU.inc_ly()
                 self.PPU.handle_LY_compare()
                 self.CPU_APU_burst(vblank_dots - early_reset_dots - self.cpu_debt)
-                return 
+                return
             elif ly == 144:
                 remaining_dots = vblank_dots - self.cpu_debt - 4
                 self.CPU_APU_burst(remaining_dots)
@@ -315,7 +340,7 @@ class GameboyColor(Gameboy):
         lcdc = self.memctl.io_registers[0xFF40]
         if not lcdc >> 7 & 1:
             # if LCD is disabled
-            # copy one byte right away 
+            # copy one byte right away
             self.memctl.HDMA_copy()
 
     def handle_HBLANK_DMA(self):
