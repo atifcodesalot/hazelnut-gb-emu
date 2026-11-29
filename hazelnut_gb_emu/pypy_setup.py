@@ -192,7 +192,6 @@ def install_packages(pypy):
                 "-m",
                 "pip",
                 "install",
-                "--index-url",
                 mypackage,
                 "--no-deps",
             ],
