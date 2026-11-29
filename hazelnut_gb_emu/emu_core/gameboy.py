@@ -45,6 +45,8 @@ class Gameboy:
 
         self.pyclock = pygame.time.Clock()
 
+        self.serial_clock = 1 << 13
+
     def turn_on_LCD(self):
         self.memctl[0xFF40] = 0x91
 
@@ -62,7 +64,7 @@ class Gameboy:
 
     def handle_halt_burst(self, clock_cycles):
         self.tick_timers(clock_cycles)
-        # self.handle_serial(clock_cycles)
+        self.handle_serial(clock_cycles)
         if self.OAM_DMA:
             self.handle_OAM_DMA(clock_cycles)
         if self.APU.audio_on():
@@ -90,7 +92,7 @@ class Gameboy:
             ins_cycles = self.SM83_processor.tick_one_ins()
 
             self.tick_timers(ins_cycles)
-            # self.handle_serial(ins_cycles)
+            self.handle_serial(ins_cycles)
             cycles_passed += ins_cycles
 
             if self.SM83_processor.HALT:
@@ -371,7 +373,7 @@ class GameboyColor(Gameboy):
 
     def handle_halt_burst(self, clock_cycles):
         self.tick_timers(clock_cycles)
-        # self.handle_serial(clock_cycles)
+        self.handle_serial(clock_cycles)
         if self.OAM_DMA:
             self.handle_OAM_DMA(clock_cycles)
         if self.APU.audio_on():
@@ -397,7 +399,7 @@ class GameboyColor(Gameboy):
         while cycles_passed < clock_cycles:
             ins_cycles = self.SM83_processor.tick_one_ins()
             self.tick_timers(ins_cycles)
-            # self.handle_serial(ins_cycles)
+            self.handle_serial(ins_cycles)
             cycles_passed += ins_cycles
             if self.SM83_processor.HALT:
                 remaining = clock_cycles - cycles_passed
