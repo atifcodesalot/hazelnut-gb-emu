@@ -298,13 +298,6 @@ class SessionController:
             input_state = self.gameboy.input_state
             self.GUI.draw_gb_inputs(input_state)
             self.GUI.draw_cosmetic()
-            if self.gbscaler > 1:
-                scaled = pygame.transform.scale_by(
-                    self.gameboy.PPU.pgdisplay, self.gbscaler
-                )
-                self.screen.blit(scaled, self.gboff)
-            else:
-                self.screen.blit(self.gameboy.PPU.pgdisplay, self.gboff)
             time.sleep(0.016)
 
     def handle_gb_input_event(self, event):
@@ -333,10 +326,18 @@ class SessionController:
             )
         gb.memctl.input_state = gb.input_state
 
-    def consume_events(self):
+    def update_loop(self):
         gb = self.gameboy
         while gb.running:
             time.sleep(0.016)
+            if self.gbscaler > 1:
+                scaled = pygame.transform.scale_by(
+                    self.gameboy.PPU.pgdisplay, self.gbscaler
+                )
+                self.screen.blit(scaled, self.gboff)
+            else:
+                self.screen.blit(self.gameboy.PPU.pgdisplay, self.gboff)
+            pygame.display.flip()
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     gb.running = False
@@ -375,7 +376,7 @@ class SessionController:
         self.emu_thread = threading.Thread(target=self.emulate)
         self.disp_thread.start()
         self.emu_thread.start()
-        self.consume_events()
+        self.update_loop()
         
     def end(self):
         while self.emu_thread.is_alive() or \
