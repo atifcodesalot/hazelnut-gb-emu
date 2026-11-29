@@ -1,9 +1,10 @@
 import tkinter as tk
 from tkinter import ttk, colorchooser, filedialog
 from hazelnut_gb_emu.emu_core.auxiliary import string_to_rgb as s2rgb
-from hazelnut_gb_emu.emu_core import GB_LCD_PALETTE, __version__
+from hazelnut_gb_emu.emu_core import GB_LCD_PALETTE
 from .session import *
 from .linkcable import *
+from . import __version__
 
 import platform
 import subprocess

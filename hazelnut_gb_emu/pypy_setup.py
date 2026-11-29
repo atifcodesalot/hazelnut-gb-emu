@@ -95,6 +95,8 @@ INPUT = "[IMPORTANT] Would you like to install the PyPy runtime (~20 MB)? [y/n]"
 DOWNLOAD_URL, CHECKSUM = PYPY_DOWNLOADS[PLATFORM][ARCHITECTURE]
 ZIP_NAME = pathlib.PurePosixPath(urllib.parse.urlsplit(DOWNLOAD_URL).path).name
 
+RUNTIME_DIR = os.path.join(RESOURCE_PATH, ".runtime")
+
 
 def checksum_arc(zip_bytes):
     hash = hashlib.sha256(zip_bytes).hexdigest()
@@ -110,7 +112,7 @@ def show_progress(block_num, block_size, total_size):
 
 def install_pypy():
     # install to home directory
-    installation_dir = os.path.join(RESOURCE_PATH, ".runtime")
+    installation_dir = RUNTIME_DIR
     if not os.path.exists(installation_dir):
         os.mkdir(installation_dir)
     else:
@@ -142,7 +144,7 @@ def install_pypy():
 def find_pypy3():
     fex = "pypy3.exe" if PLATFORM == "WINDOWS" else "pypy"
     extract_dir = pathlib.Path(ZIP_NAME).stem.split(".tar")[0]
-    pypy_dir = os.path.join(RESOURCE_PATH, extract_dir)
+    pypy_dir = os.path.join(RUNTIME_DIR, extract_dir)
     if PLATFORM == "LINUX":
         pypy = os.path.join(pypy_dir, "bin", fex)
     elif PLATFORM == "WINDOWS":
