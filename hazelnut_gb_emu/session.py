@@ -4,6 +4,7 @@ from .emu_core.PPU import GB_LCD_RES
 from .emu_core.auxiliary import BO
 from .emu_core import logger
 from .emu_core import IMPLEMENTED_MODES
+from . import RESOURCE_PATH
 
 from tkinter import filedialog, Tk
 import pygame
@@ -163,7 +164,7 @@ class GUIDrawer:
 
 class SessionController:
     save_path_name = "saves"
-    save_path = os.path.join(".", save_path_name)
+    save_path = os.path.join(RESOURCE_PATH, save_path_name)
 
     keys_gb_inputs = {
         pygame.K_RIGHT: 0,

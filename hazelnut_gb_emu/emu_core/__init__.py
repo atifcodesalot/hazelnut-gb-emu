@@ -1,8 +1,5 @@
 import logging
-from dataclasses import dataclass
 
-__author__ = "Burzum"
-__version__ = "ALPHA"
 
 logging.basicConfig(level=logging.DEBUG)
 logging.basicConfig(

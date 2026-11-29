@@ -1,0 +1,12 @@
+
+import pathlib
+import os
+
+__author__ = "Burzum"
+__version__ = "0.1.0"
+
+
+HOME_PATH = pathlib.Path.home()
+RESOURCE_PATH = os.path.join(HOME_PATH, ".hazelnut_gb_emu")
+
+
