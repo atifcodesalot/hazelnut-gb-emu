@@ -39,15 +39,14 @@ class GbPPU:
         self.sp_winner_cache = []
 
     def init_surf(self):
-        self.buffer = memoryview(
-            bytearray(
+        self.buffer = bytearray(
                 [
                     0,
                 ]
                 * GB_LCD_RES[0]
                 * GB_LCD_RES[1]
             )
-        )
+        
         self.pgdisplay = pygame.image.frombuffer(self.buffer, GB_LCD_RES, "P")
         for i in range(4):
             self.pgdisplay.set_palette_at(i, GB_LCD_PALETTE_rgb[i])

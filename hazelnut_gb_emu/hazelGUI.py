@@ -12,8 +12,10 @@ import webbrowser
 import shutil
 import os
 
-
-mp.set_start_method("spawn")
+try:
+    mp.set_start_method("spawn")
+except RuntimeError:
+    pass
 
 
 WEB_ROM = "https://www.romsgames.net/roms/gameboy/"
@@ -61,7 +63,7 @@ class hazelGUI:
 
     def init_select_rom_btn(self):
         self.selrom_btn = ttk.Button(
-            self.root, text="select a ROM to play", command=self.start_session
+            self.root, text="select a ROM to play", command=self.spawn_session
         )
         self.selrom_btn.pack(pady=20)
 
@@ -223,12 +225,23 @@ class hazelGUI:
         backup_path = os.path.join(dir_, backup_name)
         shutil.copytree(SessionController.save_path, backup_path)
 
-    def start_session(self):
+    @staticmethod
+    def start_session(session, scale, gbc_flag, dmgpal, snd_en):
+        session = SessionController(scale, gbc_flag, dmg_palette=dmgpal, sound=snd_en)
+        session.start()
+
+    def spawn_session(self):
         rgbpal = [s2rgb(color) for color in self.dmg_palette]
-        self.curent_session = SessionController(
-            self.gbscale, self.gbc, dmg_palette=rgbpal, sound=self.snd_enabled
+        proc = mp.Process(
+            target=hazelGUI.start_session,
+            args=(
+                self.curent_session,
+                self.gbscale,
+                self.gbc,
+                rgbpal,
+                self.snd_enabled,
+            ),
         )
-        proc = mp.Process(target=self.curent_session.start)
         proc.start()
 
     def start(self):
