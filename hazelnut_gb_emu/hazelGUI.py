@@ -94,7 +94,7 @@ class hazelGUI:
         self.svar = tk.BooleanVar(value=True)
         self.snd_checkbox = tk.Checkbutton(
             self.options_cavity, text="Sound emulation", command=self.toggle_sound,
-            variable=self.svar
+            variable=self.svar)
         self.snd_checkbox = self.cgb_checkbox = tk.Checkbutton(
             self.options_cavity,
             text="Sound emulation",
