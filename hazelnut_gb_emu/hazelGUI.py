@@ -5,11 +5,16 @@ from hazelnut_gb_emu.emu_core import GB_LCD_PALETTE, __version__
 from .session import *
 from .linkcable import *
 
+import multiprocessing as mp
 import platform
 import subprocess
 import webbrowser
 import shutil
 import os
+
+
+mp.set_start_method("spawn")
+
 
 WEB_ROM = "https://www.romsgames.net/roms/gameboy/"
 
@@ -223,7 +228,8 @@ class hazelGUI:
         self.curent_session = SessionController(
             self.gbscale, self.gbc, dmg_palette=rgbpal, sound=self.snd_enabled
         )
-        self.curent_session.start()
+        proc = mp.Process(target=self.curent_session.start())
+        proc.start()
 
     def start(self):
         self.root.mainloop()
