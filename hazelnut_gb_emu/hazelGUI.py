@@ -3,12 +3,20 @@ from tkinter import ttk, colorchooser, filedialog
 from hazelnut_gb_emu.emu_core.auxiliary import string_to_rgb as s2rgb
 from hazelnut_gb_emu.emu_core import GB_LCD_PALETTE, __version__
 from .session import *
+from .linkcable import *
 
+import multiprocessing as mp
 import platform
 import subprocess
 import webbrowser
 import shutil
 import os
+
+try:
+    mp.set_start_method("spawn")
+except RuntimeError:
+    pass
+
 
 WEB_ROM = "https://www.romsgames.net/roms/gameboy/"
 
@@ -24,8 +32,6 @@ class hazelGUI:
         self.init_root()
         self.init_select_rom_btn()
         self.curent_session = None
-
-        
 
         self.dmg_palette = list(GB_LCD_PALETTE)
         # self.init_instructions()
@@ -57,7 +63,7 @@ class hazelGUI:
 
     def init_select_rom_btn(self):
         self.selrom_btn = ttk.Button(
-            self.root, text="select a ROM to play", command=self.start_session
+            self.root, text="select a ROM to play", command=self.spawn_session
         )
         self.selrom_btn.pack(pady=20)
 
@@ -92,9 +98,11 @@ class hazelGUI:
         self.cgb_checkbox.pack(pady=10)
 
         self.svar = tk.BooleanVar(value=True)
-        self.snd_checkbox = tk.Checkbutton(
-            self.options_cavity, text="Sound emulation", command=self.toggle_sound,
-            variable=self.svar
+        self.snd_checkbox = self.cgb_checkbox = tk.Checkbutton(
+            self.options_cavity,
+            text="Sound emulation",
+            command=self.toggle_sound,
+            variable=self.svar,
         )
         self.cgb_checkbox.pack(pady=4)
 
@@ -188,7 +196,17 @@ class hazelGUI:
             self.utilities_cavity, text="Find ROMS", command=self.browse_roms
         )
 
-        self.browserom_btn.pack(pady=10)
+    def start_linkcli(self):
+        if self.curent_session is None:
+            return
+        link = GameBoyLink(self.curent_session.gameboy)
+        link.init_link()
+
+    def start_linkserv(self):
+        if self.curent_session is None:
+            return
+        link = GameBoyLink(self.curent_session.gameboy, master=True)
+        link.init_link()
 
     def browse_roms(self):
         webbrowser.open(WEB_ROM)
@@ -207,12 +225,18 @@ class hazelGUI:
         backup_path = os.path.join(dir_, backup_name)
         shutil.copytree(SessionController.save_path, backup_path)
 
-    def start_session(self):
+    def spawn_session(self):
         rgbpal = [s2rgb(color) for color in self.dmg_palette]
-        self.curent_session = SessionController(
-            self.gbscale, self.gbc, dmg_palette=rgbpal, sound=self.snd_enabled
+        proc = mp.Process(
+            target=run_session,
+            args=(
+                self.gbscale,
+                self.gbc,
+                rgbpal,
+                self.snd_enabled,
+            ),
         )
-        self.curent_session.start()
+        proc.start()
 
     def start(self):
         self.root.mainloop()

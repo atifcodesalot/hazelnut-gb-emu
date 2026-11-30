@@ -385,3 +385,8 @@ class SessionController:
                 continue
         pygame.display.quit()
         del self
+
+
+def run_session(scale, gbc_flag, dmgpal, snd_en):
+    session = SessionController(scale, gbc_flag, dmg_palette=dmgpal, sound=snd_en)
+    session.start()
