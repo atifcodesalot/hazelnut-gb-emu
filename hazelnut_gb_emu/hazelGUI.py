@@ -228,7 +228,7 @@ class hazelGUI:
         self.curent_session = SessionController(
             self.gbscale, self.gbc, dmg_palette=rgbpal, sound=self.snd_enabled
         )
-        proc = mp.Process(target=self.curent_session.start())
+        proc = mp.Process(target=self.curent_session.start)
         proc.start()
 
     def start(self):
