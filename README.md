@@ -46,7 +46,25 @@ respective owners.
 The [PyPy](https://pypy.org/) runtime is heavily recommended for this emulator, if you want consistent 
 real GameBoy speed. You don't need to install it yourself though: automatic installation is supported, which you will be initially prompted to upon executing the package.
 
-#### Clone the repo
+### Install via pip:
+For unix generally:
+```pip install hazelnut-gb-emu```
+
+Then run:
+```python3 -m hazelnut_gb_emu```
+
+For windows: 
+
+```py -m pip install hazelnut-gb-emu```
+
+Then run:
+```py -m hazelnut_gb_emu```
+
+You will be prompted to my awesome GUI.
+
+Alternatively you can:
+
+### Clone the repo
 ```git clone https://github.com/atifcodesalot/hazelnut-gb-emu```
 
 #### Install pygame
@@ -66,8 +84,6 @@ Unix (Darwin or Linux):
 Windows:
 
 ```py -m hazelnut_gb_emu```
-
-You will be prompted to my awesome GUI.
 
 
 ## Info on the emulator, disclaimers
