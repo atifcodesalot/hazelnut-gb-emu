@@ -226,7 +226,7 @@ class hazelGUI:
         shutil.copytree(SessionController.save_path, backup_path)
 
     @staticmethod
-    def start_session(session, scale, gbc_flag, dmgpal, snd_en):
+    def start_session(scale, gbc_flag, dmgpal, snd_en):
         session = SessionController(scale, gbc_flag, dmg_palette=dmgpal, sound=snd_en)
         session.start()
 
@@ -235,7 +235,6 @@ class hazelGUI:
         proc = mp.Process(
             target=hazelGUI.start_session,
             args=(
-                self.curent_session,
                 self.gbscale,
                 self.gbc,
                 rgbpal,
