@@ -225,15 +225,10 @@ class hazelGUI:
         backup_path = os.path.join(dir_, backup_name)
         shutil.copytree(SessionController.save_path, backup_path)
 
-    @staticmethod
-    def start_session(scale, gbc_flag, dmgpal, snd_en):
-        session = SessionController(scale, gbc_flag, dmg_palette=dmgpal, sound=snd_en)
-        session.start()
-
     def spawn_session(self):
         rgbpal = [s2rgb(color) for color in self.dmg_palette]
         proc = mp.Process(
-            target=hazelGUI.start_session,
+            target=run_session,
             args=(
                 self.gbscale,
                 self.gbc,
