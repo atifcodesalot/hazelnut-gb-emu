@@ -6,11 +6,18 @@ from .session import *
 from .linkcable import *
 from . import __version__
 
+import multiprocessing as mp
 import platform
 import subprocess
 import webbrowser
 import shutil
 import os
+
+try:
+    mp.set_start_method("spawn")
+except RuntimeError:
+    pass
+
 
 WEB_ROM = "https://www.romsgames.net/roms/gameboy/"
 
@@ -57,7 +64,7 @@ class hazelGUI:
 
     def init_select_rom_btn(self):
         self.selrom_btn = ttk.Button(
-            self.root, text="select a ROM to play", command=self.start_session
+            self.root, text="select a ROM to play", command=self.spawn_session
         )
         self.selrom_btn.pack(pady=20)
 
@@ -222,12 +229,18 @@ class hazelGUI:
         backup_path = os.path.join(dir_, backup_name)
         shutil.copytree(SessionController.save_path, backup_path)
 
-    def start_session(self):
+    def spawn_session(self):
         rgbpal = [s2rgb(color) for color in self.dmg_palette]
-        self.curent_session = SessionController(
-            self.gbscale, self.gbc, dmg_palette=rgbpal, sound=self.snd_enabled
+        proc = mp.Process(
+            target=run_session,
+            args=(
+                self.gbscale,
+                self.gbc,
+                rgbpal,
+                self.snd_enabled,
+            ),
         )
-        self.curent_session.start()
+        proc.start()
 
     def start(self):
         self.root.mainloop()

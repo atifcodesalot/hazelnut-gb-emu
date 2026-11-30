@@ -17,15 +17,18 @@ ENV_SEQ = FRAME_SEQ
 BUFFER_UPDATE_TIME = 0.2  # in seconds
 BUFFER_SIZE = int(PCM_SAMPLE_RATE * BUFFER_UPDATE_TIME)
 
-# mono sound for now
-pygame.mixer.init(
-    frequency=PCM_SAMPLE_RATE,
-    size=8,
-    channels=1,
-    # dont allow any changes to the mixer (looking at you windows)
-    allowedchanges=0,
-)
-#
+def init_mixer():
+    # mono sound for now
+    pygame.mixer.init(
+        frequency=PCM_SAMPLE_RATE,
+        size=8,
+        channels=1,
+        # dont allow any changes to the mixer (looking at you windows)
+        allowedchanges=0,
+    )
+    #
+
+init_mixer()
 
 SILENCE = 0x80
 
