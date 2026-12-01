@@ -345,7 +345,6 @@ class SessionController:
     def display(self):
         gb = self.gameboy
         while gb.running:
-            time.sleep(0.016)
             # draw gameboy screen
             if self.gbscaler > 1:
                 scaled = pygame.transform.scale_by(
