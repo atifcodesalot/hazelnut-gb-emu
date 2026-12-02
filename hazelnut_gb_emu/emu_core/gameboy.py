@@ -6,6 +6,7 @@ from .auxiliary import BO
 from .sound import *
 
 import socket
+import pickle
 
 # The gameboy class
 # manages master functionalities such as timer ticks;
@@ -19,13 +20,14 @@ class Gameboy:
     link_port = 8834
 
     def __init__(self):
-        self.screen = None
         self.input_state = 255
         self.TIMA_hertz = [256 * 4, 16, 64, 256]
         self.memctl = GBMemoryController(self, ext_ram=False)
         self.SM83_processor = SM83(self.memctl)
+
         self.PPU = GbPPU(self.memctl)
         self.APU = GbAPU(self.memctl)
+
         # 16 bit internal divider register value
         self.cycles = 0
         #
@@ -302,6 +304,26 @@ class Gameboy:
         self.pending_APU_cycles = 0
 
         self.cycles = 0
+
+    def state_snap(self):
+        return pickle.dumps(self)
+
+    def load_snap(self, snap: bytes):
+        restored = pickle.loads(snap)
+        self.__dict__.clear()
+        self.__dict__.update(restored.__dict__)
+        self.memctl.gameboy = self
+
+    def __getstate__(self):
+        state_dict = self.__dict__.copy()
+        del state_dict["sock"]
+        return state_dict
+
+    def __setstate__(self, state):
+        self.__dict__.update(state)
+        # set unpicklable objects
+        self.sock = socket.socket()
+
 
 
 class GameboyColor(Gameboy):

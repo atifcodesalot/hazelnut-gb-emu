@@ -14,6 +14,9 @@ import sys
 import gc
 import os
 
+def _false():
+    return False
+
 
 # GUI drawer class for drawing buttons, and more stuff in the future
 class GUIDrawer:
@@ -22,10 +25,10 @@ class GUIDrawer:
         self.screen_size = self.screen.get_size()
 
         self.pgUI_manager = pygame_gui.UIManager(self.screen_size)
-        self.init_dropdown(scaler)
 
         self.gbres = gbres
         self.gboff = gboff
+        self.init_dropdown()
         self.scaler = scaler
         self.gui_start = (
             gboff[0] * 2 * scaler,
@@ -99,12 +102,12 @@ class GUIDrawer:
             self.selectoff[1] + 2 * self.scaler,
         )
 
-    def init_dropdown(self, scaler):
-        options = ["Options", "Pause", "Unpause", "Reset"]
+    def init_dropdown(self):
+        options = ["Options", "Pause", "Unpause", "Reset", "Save State", "Load State"]
         self.dropdown = pygame_gui.elements.UIDropDownMenu(
             options_list=options,
             starting_option=options[0],
-            relative_rect=pygame.Rect(0, 0, 80 * scaler, 25),
+            relative_rect=pygame.Rect(5, 0, 100, 25),
             manager=self.pgUI_manager,
         )
 
@@ -159,14 +162,15 @@ class GUIDrawer:
 
 
 # A session controller for the gameboy class
-# Takes the gb instance and spawns two threads:
-# display and emulate
-# Display thread manages the display and just reads emulator state; no data races
+# Takes the gb instance and spawns a thread:
+# Emulate
+# Display (main) thread manages the display and just reads emulator state; no data races
 # Emulate thread runs the emulator
 #
 
 # Session controller checks the current implementations as well
 # Manages saving and loading external ram data
+# Manages saving and loading state snapshots
 
 
 class SessionController:
@@ -209,12 +213,16 @@ class SessionController:
 
         ## emulation related flags
         self.gbreset_pending = False
+        self.gbsave_pending = False
+        self.gbload_pending = False
         self.emulation_paused = False
 
         if dmg_palette and not self.color:
             ppu = self.gameboy.PPU
             for i in range(4):
                 ppu.pgdisplay.set_palette_at(i, dmg_palette[i])
+
+        self.save_state = None
 
     def init_gameboy(self, color=False):
         if color:
@@ -223,7 +231,7 @@ class SessionController:
             self.gameboy = Gameboy()
 
         if not self.sound:
-            self.gameboy.APU.audio_on = lambda: False
+            self.gameboy.APU.audio_on = _false
 
     def init_cart(self):
         file = self.get_rom_file()
@@ -252,20 +260,40 @@ class SessionController:
     def emulate(self):
         self.try_loading_save()
         self.gameboy.powerup()
+
         while self.gameboy.running:
             if self.emulation_paused:
                 # wait for main thread to unpause
-                self.handle_reset()
+                self.handle_emuflags()
                 continue
-            self.handle_reset()
             self.gameboy.scanline_step()
+            self.handle_emuflags()
         self.save()
 
-    def handle_reset(self):
+    def handle_emuflags(self):
         if self.gbreset_pending:
-            self.reset_gb()
-            self.emulation_paused = False
-            self.gbreset_pending = False
+            self.handle_reset()
+        elif self.gbsave_pending:
+            self.handle_save_state()
+        elif self.gbload_pending:
+            self.handle_load_state()
+
+    def handle_save_state(self):
+        snap = self.gameboy.state_snap()
+        self.save_state = snap
+        self.gbsave_pending = False
+
+    def handle_load_state(self):
+        # placeholder
+        if self.save_state is not None:    
+            self.gameboy.load_snap(self.save_state)
+        self.gbload_pending = False
+
+
+    def handle_reset(self):
+        self.reset_gb()
+        self.emulation_paused = False
+        self.gbreset_pending = False
 
     def reset_gb(self):
         self.gameboy.reset()
@@ -341,6 +369,10 @@ class SessionController:
                 self.emulation_paused = False
             elif sel == "Reset":
                 self.gbreset_pending = True
+            elif sel == "Save State":
+                self.gbsave_pending = True
+            elif sel == "Load State":
+                self.gbload_pending = True
             dd.selected_option = ("Options", "Options")
 
     def display(self):
