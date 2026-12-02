@@ -164,7 +164,7 @@ def check_package(pypy, name: str, version=None, *flags):
                 "pip",
                 "install",
                 *flags,
-                f"pygame-ce=={version}" if version else name,
+                f"{name}=={version}" if version else name,
             ],
             check=True,
         )
@@ -173,7 +173,7 @@ def check_package(pypy, name: str, version=None, *flags):
 def examine_packages(pypy, ensurepip=False):
     if ensurepip:
         subprocess.run([pypy, "-m", "ensurepip"], check=True)
-    check_package(pypy, "pygame", "2.5.8", "--only-binary=:all:")
+    check_package(pypy, "pygame-ce", "2.5.8", "--only-binary=:all:")
     check_package(pypy, "pygame_gui")
 
 
