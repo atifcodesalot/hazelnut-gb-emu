@@ -469,6 +469,7 @@ class GBMemoryController:
         self.ext_ram = RAM(addressable_bits=13)
         self.hram = RAM(addressable_bits=7)  # 127B
         self.OAM = bytearray(160)
+        self.OAM_DMA_counter = 0
         #
 
         # reset io registers

@@ -366,6 +366,16 @@ class GbPPU:
 
         self.window_internal_counter = 0
 
+    def __getstate__(self):
+        state_dict = self.__dict__.copy()
+        del state_dict["pgdisplay"]
+        return state_dict
+    
+    def __setstate__(self, state):
+        self.__dict__.update(state)
+        # init unpicklable objects
+        self.init_surf()
+
 
 class CgbPPU(GbPPU):
     def __init__(self, memctl: CgbMemoryController, DMG_compat=False):
@@ -694,3 +704,9 @@ class CgbPPU(GbPPU):
 
     def flip(self):
         self.proxy.write(bytes(self.buffer))
+
+    def __getstate__(self):
+        state_dict = self.__dict__.copy()
+        del state_dict["pgdisplay"]
+        del state_dict["proxy"]
+        return state_dict
