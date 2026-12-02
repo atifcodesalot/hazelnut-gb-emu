@@ -3,7 +3,7 @@ import pathlib
 import os
 
 __author__ = "Burzum"
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 
 HOME_PATH = pathlib.Path.home()

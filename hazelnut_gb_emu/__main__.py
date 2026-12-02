@@ -1,7 +1,7 @@
 
 from .emu_core.cartridge import *
 from .emu_core import logger
-from pypy_setup import *
+from .pypy_setup import *
 from .hazelGUI import hazelGUI
 from . import __version__
 

@@ -157,8 +157,9 @@ def find_pypy3():
 
 
 def check_package(pypy, name: str, version=None, *flags):
+    libname = name if name != "hazelnut-gb-emu" else "hazelnut_gb_emu"
     result = subprocess.run(
-        [pypy, "-c", f"import {name}"],
+        [pypy, "-c", f"import {libname}"],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
@@ -171,7 +172,7 @@ def check_package(pypy, name: str, version=None, *flags):
                 "pip",
                 "install",
                 *flags,
-                f"pygame-ce=={version}" if version else name,
+                f"{name}=={version}" if version else name,
             ],
             check=True,
         )
@@ -180,8 +181,10 @@ def check_package(pypy, name: str, version=None, *flags):
 def examine_packages(pypy, ensurepip=False):
     if ensurepip:
         subprocess.run([pypy, "-m", "ensurepip"], check=True)
-    check_package(pypy, "pygame", "2.5.8", "--only-binary=:all:")
+    check_package(pypy, "pygame-ce", "2.5.8", "--only-binary=:all:")
     check_package(pypy, "pygame_gui")
+    # install self
+    check_package(pypy, "hazelnut-gb-emu", __version__, "--no-deps")
 
 
 def rerun(pypy, *flags):
