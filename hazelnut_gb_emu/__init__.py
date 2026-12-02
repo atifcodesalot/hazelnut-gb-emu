@@ -1,5 +1,7 @@
 
+
 import pathlib
+import pygame
 import os
 
 __author__ = "Burzum"
@@ -14,3 +16,5 @@ if not os.path.exists(RESOURCE_PATH):
     os.mkdir(RESOURCE_PATH)
 
 
+
+pygame.font.init()
