@@ -6,6 +6,8 @@ from .session import *
 from .linkcable import *
 from . import __version__
 
+from . import __version__
+
 import multiprocessing as mp
 import platform
 import subprocess

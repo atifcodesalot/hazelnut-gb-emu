@@ -156,47 +156,32 @@ def find_pypy3():
     return pypy
 
 
-def install_packages(pypy):
-    pgresult = subprocess.run(
-        [pypy, "-c", "import pygame"],
+def check_package(pypy, name: str, version=None, *flags):
+    result = subprocess.run(
+        [pypy, "-c", f"import {name}"],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
 
-    if pgresult.returncode != 0:
+    if result.returncode != 0:
+        subprocess.run(
+            [
+                pypy,
+                "-m",
+                "pip",
+                "install",
+                *flags,
+                f"pygame-ce=={version}" if version else name,
+            ],
+            check=True,
+        )
+
+
+def examine_packages(pypy, ensurepip=False):
+    if ensurepip:
         subprocess.run([pypy, "-m", "ensurepip"], check=True)
-        subprocess.run(
-            [
-                pypy,
-                "-m",
-                "pip",
-                "install",
-                "--only-binary=:all:",
-                "pygame-ce==2.5.8",
-            ],
-            check=True,
-        )
-
-    mypackage = f"hazelnut-gb-emu=={__version__}"
-    hresult = subprocess.run(
-            [pypy, "-c", "import hazelnut_gb_emu"],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-    )
-
-    # install hazelnut for the custom runtime
-    if hresult.returncode != 0:
-        subprocess.run(
-            [
-                pypy,
-                "-m",
-                "pip",
-                "install",
-                mypackage,
-                "--no-deps",
-            ],
-            check=True,
-        )
+    check_package(pypy, "pygame", "2.5.8", "--only-binary=:all:")
+    check_package(pypy, "pygame_gui")
 
 
 def rerun(pypy, *flags):
@@ -226,13 +211,13 @@ def try_pypy(*flags):
         if inp.strip().lower() in acceptable_yes:
             if install_pypy():
                 pypy = find_pypy3()
-                install_packages(pypy)
+                examine_packages(pypy, ensurepip=not installed)
                 rerun(pypy, *flags)
                 exit()
         else:
             return
 
     logging.info("You have PyPy installed, using it.")
-    install_packages(pypy)
+    examine_packages(pypy)
     rerun(pypy, *flags)
-    exit()
+    exit("Bye bye!")

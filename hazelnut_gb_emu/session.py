@@ -8,20 +8,28 @@ from . import RESOURCE_PATH
 
 from tkinter import filedialog, Tk
 import pygame
+import pygame_gui
 import threading
 import time
 import sys
 import gc
 import os
 
+def _false():
+    return False
+
 
 # GUI drawer class for drawing buttons, and more stuff in the future
-# TODO: refactor the button init
 class GUIDrawer:
     def __init__(self, screen, gbres, gboff, scaler):
         self.screen = screen
+        self.screen_size = self.screen.get_size()
+
+        self.pgUI_manager = pygame_gui.UIManager(self.screen_size)
+
         self.gbres = gbres
         self.gboff = gboff
+        self.init_dropdown()
         self.scaler = scaler
         self.gui_start = (
             gboff[0] * 2 * scaler,
@@ -31,8 +39,31 @@ class GUIDrawer:
             self.gui_start[0] + 30 * scaler,
             self.gui_start[1] + 30 * scaler,
         )
-        dc = self.dpad_center
 
+        self.init_buttons(scaler)
+        self.pressed_color = "#1C77FF"
+
+        btn_font = pygame.sysfont.SysFont("Arial", int(10 * scaler))
+        self.A_text = btn_font.render("A", True, (255, 255, 255))
+        self.B_text = btn_font.render("B", True, (255, 255, 255))
+        ss_font = btn_font = pygame.sysfont.SysFont("Arial", int(10 * self.scaler))
+        self.st_text = ss_font.render("START", True, (255, 255, 255))
+        self.sl_text = ss_font.render("SELECT", True, (255, 255, 255))
+
+        ins_font = btn_font = pygame.sysfont.SysFont("Arial", int(6 * self.scaler))
+        self.control_ins1 = (
+            "Controls: Arrow keys: D-Pad, X/Z: A/B, S: Select, Enter: Start"
+        )
+        self.insctl1_surf = ins_font.render(
+            self.control_ins1, True, (0, 0, 0), (255, 255, 255)
+        )
+        w1 = self.insctl1_surf.get_width()
+        h1 = self.insctl1_surf.get_height()
+        sw, sh = self.screen.get_size()
+        self.insctl1_off = ((sw - w1) // 2, sh - h1 - 15 * self.scaler)
+
+    def init_buttons(self, scaler):
+        dc = self.dpad_center
         dpads = 10 * scaler
         dpadl = 20 * scaler
 
@@ -49,7 +80,7 @@ class GUIDrawer:
             pygame.Rect(dc[0] - dpads * 0.5, dc[1] + dpads * 0.5, dpads, dpadl),  # Down
         )
 
-        sw, sh = screen.get_size()
+        sw, sh = self.screen.get_size()
         self.selectoff = sw // 2 - 27 * scaler, dc[1] + 50 * scaler
         self.startoff = sw // 2 + 2 * scaler, dc[1] + 50 * scaler
         self.select_start = (
@@ -72,33 +103,14 @@ class GUIDrawer:
             self.selectoff[1] + 2 * self.scaler,
         )
 
-        self.pressed_color = "#1C77FF"
-
-        pygame.font.init()
-        btn_font = pygame.sysfont.SysFont("Arial", int(10 * scaler))
-        self.A_text = btn_font.render("A", True, (255, 255, 255))
-        self.B_text = btn_font.render("B", True, (255, 255, 255))
-        ss_font = btn_font = pygame.sysfont.SysFont("Arial", int(10 * self.scaler))
-        self.st_text = ss_font.render("START", True, (255, 255, 255))
-        self.sl_text = ss_font.render("SELECT", True, (255, 255, 255))
-
-        ins_font = btn_font = pygame.sysfont.SysFont("Arial", int(6 * self.scaler))
-        self.control_ins1 = (
-            "Controls: Arrow keys: D-Pad, X/Z: A/B, S: Select, Enter: Start"
+    def init_dropdown(self):
+        options = ["Options", "Pause", "Unpause", "Reset", "Save State", "Load State"]
+        self.dropdown = pygame_gui.elements.UIDropDownMenu(
+            options_list=options,
+            starting_option=options[0],
+            relative_rect=pygame.Rect(5, 0, 100, 25),
+            manager=self.pgUI_manager,
         )
-        self.control_ins2 = "R / P: reset, (un)pause emulation,  ESC: exit and select new rom"
-        self.insctl1_surf = ins_font.render(
-            self.control_ins1, True, (0, 0, 0), (255, 255, 255)
-        )
-        self.insctl2_surf = ins_font.render(
-            self.control_ins2, True, (0, 0, 0), (255, 255, 255)
-        )
-        w1 = self.insctl1_surf.get_width()
-        h1 = self.insctl1_surf.get_height()
-        self.insctl1_off = ((sw - w1) // 2, sh - h1 - 15 * self.scaler)
-        w2 = self.insctl2_surf.get_width()
-        h2 = self.insctl2_surf.get_height()
-        self.insctl2_off = ((sw - w2) // 2, sh - h2 -h1)
 
     def draw_A(self, gb_inp):
         s = self.screen
@@ -148,18 +160,18 @@ class GUIDrawer:
     def draw_cosmetic(self, *args):
         s = self.screen
         s.blit(self.insctl1_surf, self.insctl1_off)
-        s.blit(self.insctl2_surf, self.insctl2_off)
 
 
 # A session controller for the gameboy class
-# Takes the gb instance and spawns two threads:
-# display and emulate
-# Display thread manages the display and just reads emulator state; no data races
+# Takes the gb instance and spawns a thread:
+# Emulate
+# Display (main) thread manages the display and just reads emulator state; no data races
 # Emulate thread runs the emulator
 #
 
 # Session controller checks the current implementations as well
 # Manages saving and loading external ram data
+# Manages saving and loading state snapshots
 
 
 class SessionController:
@@ -179,37 +191,40 @@ class SessionController:
 
     def __init__(self, gbscaler=1, color=False, dmg_palette=None, sound=True):
         self.color = color
-        self.sound = sound  
+        self.sound = sound
         self.init_gameboy(color=color)
         self.init_cart()
         self.game_name = self.cartridge.title
         self.check_implementations(
-                cartridge_types=CARTRIDGE_TYPES, implemented=IMPLEMENTED_MODES)
-        
+            cartridge_types=CARTRIDGE_TYPES, implemented=IMPLEMENTED_MODES
+        )
+
         self.gbscaler = gbscaler
         gbres = GB_LCD_RES
         self.gbres = [gbres[0] * gbscaler, gbres[1] * gbscaler]
-        self.gboff = (5, 10)
+        self.gboff = (5, 25)
         self.gameboy.insert_cartridge(self.cartridge)
         logger.debug("Extended ROM size: %d bytes" % self.gameboy.memctl.rom.size)
         logger.debug(
             "External RAM size: %d bytes" % len(self.gameboy.memctl.ext_ram.array)
         )
-        
+
         self.set_display()
         self.GUI = GUIDrawer(self.screen, self.gbres, self.gboff, self.gbscaler)
-        
-        
+
         ## emulation related flags
-        self.gonna_reset_gb = False
+        self.gbreset_pending = False
+        self.gbsave_pending = False
+        self.gbload_pending = False
         self.emulation_paused = False
 
-        
         if dmg_palette and not self.color:
             ppu = self.gameboy.PPU
             for i in range(4):
                 ppu.pgdisplay.set_palette_at(i, dmg_palette[i])
-        
+
+        self.save_state = None
+
     def init_gameboy(self, color=False):
         if color:
             self.gameboy = GameboyColor()
@@ -217,8 +232,8 @@ class SessionController:
             self.gameboy = Gameboy()
 
         if not self.sound:
-            self.gameboy.APU.audio_on = lambda: False
-    
+            self.gameboy.APU.audio_on = _false
+
     def init_cart(self):
         file = self.get_rom_file()
         if file is None:
@@ -246,20 +261,40 @@ class SessionController:
     def emulate(self):
         self.try_loading_save()
         self.gameboy.powerup()
+
         while self.gameboy.running:
             if self.emulation_paused:
                 # wait for main thread to unpause
-                self.handle_reset()
+                self.handle_emuflags()
                 continue
-            self.handle_reset()
             self.gameboy.scanline_step()
+            self.handle_emuflags()
         self.save()
-        
+
+    def handle_emuflags(self):
+        if self.gbreset_pending:
+            self.handle_reset()
+        elif self.gbsave_pending:
+            self.handle_save_state()
+        elif self.gbload_pending:
+            self.handle_load_state()
+
+    def handle_save_state(self):
+        snap = self.gameboy.state_snap()
+        self.save_state = snap
+        self.gbsave_pending = False
+
+    def handle_load_state(self):
+        # placeholder
+        if self.save_state is not None:    
+            self.gameboy.load_snap(self.save_state)
+        self.gbload_pending = False
+
+
     def handle_reset(self):
-        if self.gonna_reset_gb:
-            self.reset_gb()
-            self.emulation_paused = False
-            self.gonna_reset_gb = False
+        self.reset_gb()
+        self.emulation_paused = False
+        self.gbreset_pending = False
 
     def reset_gb(self):
         self.gameboy.reset()
@@ -294,13 +329,6 @@ class SessionController:
                 f"Save file generated for {self.game_name} at {os.path.join(os.getcwd(), self.save_path_name)}."
             )
 
-    def display(self):
-        while self.gameboy.running:
-            input_state = self.gameboy.input_state
-            self.GUI.draw_gb_inputs(input_state)
-            self.GUI.draw_cosmetic()
-            time.sleep(0.016)
-
     def handle_gb_input_event(self, event):
         # TODO: refactor this function
         gb = self.gameboy
@@ -308,11 +336,15 @@ class SessionController:
         if event.key not in self.keys_gb_inputs:
             # non gameboy inputs
             if event.key == pygame.K_r and is_pressed:
-                self.gonna_reset_gb = True
+                self.gbreset_pending = True
             elif event.key == pygame.K_p and is_pressed:
                 # toggle pause
                 self.emulation_paused = not self.emulation_paused
-                infostr = "Emulation paused" if self.emulation_paused else "Emulation unpaused"
+                infostr = (
+                    "Emulation paused"
+                    if self.emulation_paused
+                    else "Emulation unpaused"
+                )
                 logger.info(infostr)
             elif event.key == pygame.K_ESCAPE:
                 self.gameboy.running = False
@@ -327,23 +359,54 @@ class SessionController:
             )
         gb.memctl.input_state = gb.input_state
 
-    def update_loop(self):
+    def handle_dropdown(self, pgevent):
+        dd = self.GUI.dropdown
+
+        if pgevent.type == pygame_gui.UI_DROP_DOWN_MENU_CHANGED:
+            sel = dd.selected_option[0]
+            if sel == "Pause":
+                self.emulation_paused = True
+            elif sel == "Unpause":
+                self.emulation_paused = False
+            elif sel == "Reset":
+                self.gbreset_pending = True
+            elif sel == "Save State":
+                self.gbsave_pending = True
+            elif sel == "Load State":
+                self.gbload_pending = True
+            dd.selected_option = ("Options", "Options")
+
+    def display(self):
         gb = self.gameboy
         while gb.running:
-            time.sleep(0.016)
+            # draw gameboy screen
             if self.gbscaler > 1:
-                scaled = pygame.transform.scale_by(
-                    self.gameboy.PPU.pgdisplay, self.gbscaler
-                )
+                scaled = pygame.transform.scale_by(gb.PPU.pgdisplay, self.gbscaler)
                 self.screen.blit(scaled, self.gboff)
             else:
-                self.screen.blit(self.gameboy.PPU.pgdisplay, self.gboff)
+                self.screen.blit(gb.PPU.pgdisplay, self.gboff)
+            input_state = self.gameboy.input_state
+            self.GUI.draw_gb_inputs(input_state)
+            self.GUI.draw_cosmetic()
+            self.GUI.pgUI_manager.draw_ui(self.screen)
+            time.sleep(0.016)
+            #
+
+            # update screen
             pygame.display.flip()
+            #
+
+            # process inputs and pg events
             for event in pygame.event.get():
+                self.handle_dropdown(event)
+                self.GUI.pgUI_manager.process_events(event)
                 if event.type == pygame.QUIT:
                     gb.running = False
                 elif event.type in [pygame.KEYDOWN, pygame.KEYUP]:
                     self.handle_gb_input_event(event)
+            self.GUI.pgUI_manager.update(0.016)
+            #
+
         self.end()
 
     def get_rom_file(self):
@@ -354,7 +417,7 @@ class SessionController:
         ]
         if self.color:
             filetypes[0] = ("Gameboy (color) files", "*.gbc *.gb")
-            
+
         title = "Choose a ROM file"
         dir_ = "."
 
@@ -373,17 +436,14 @@ class SessionController:
             gc.collect()
 
     def start(self):
-        self.disp_thread = threading.Thread(target=self.display)
         self.emu_thread = threading.Thread(target=self.emulate)
-        self.disp_thread.start()
         self.emu_thread.start()
-        self.update_loop()
-        
+        self.display()
+
     def end(self):
-        while self.emu_thread.is_alive() or \
-            self.disp_thread.is_alive():
-                time.sleep(0.0001)
-                continue
+        while self.emu_thread.is_alive():
+            time.sleep(0.0001)
+            continue
         pygame.display.quit()
         del self
 
