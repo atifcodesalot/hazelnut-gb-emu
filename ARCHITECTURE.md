@@ -3,17 +3,32 @@
 # How does hazelnut-gb-emu work?
 
 Hazelnut is a GameBoy, GameBoy Color emulator written in python. Python is quite slow, so how does it survive
-the double speed mode (8 MhZ) of the GameBoy Color, even with sound? The answer is trading speed for accuracy,
+the double speed mode (8 MhZ) of the GameBoy Color, even with sound? The answer is trading accuracy for speed,
 and the PyPy JIT :)
 
+
+
+
 ### The CPU
-The CPU is an SM83 processor that is emulated one instruction at a time. It is quite accurate in terms of instruction executing, 
+The CPU is an SM83 processor that is emulated one instruction at a time. It is quite accurate in terms of instruction execution, 
 it passes ```cpu_instrs.gb``` from the blargg's test suite.
+The instructions are actually parsed from a `.json` file for the first time: 
+the opcodes, the amount of time they take (in clock cycles) are all obtained from `Opcodes.json`.
 Normally on real hardware, every
-unit is ticked with the master clock of the GameBoy (4 MHz). A standart way of an emulator doing this is to tick 
-Because the CPU is instruction stepped in Hazelnut, an instruction is exclusively being executed over the clock cycles of that instruction. 
-Hazelnut therefore executes one instruction and feeds the instruction's elapsed cycles into the CPU timers and
-the APU. But what about the PPU?
+unit is ticked with the master clock of the GameBoy (4 MHz). A standart way of an emulator doing this is to tick every unit sequentially, the way with the most atomicity: one master clock cycle.
+But because the CPU is instruction stepped in Hazelnut, an instruction is exclusively being executed over the clock cycles of that instruction. 
+Hazelnut therefore executes one instruction and feeds the instruction's elapsed cycles into the CPU timers and the APU. 
+
+One issue was that I assumed each conditional branching instruction like `JP` or `CALL` indefinitely took the same amount of cycles each time, which is wrong. This assumption for example caused Robocop 2 to stall on the GameBoy, due to a strict scanline number check to begin a pregame loop.
+
+Another challenge I faced while developing the CPU was the initial mistake of
+making an instruction handler extremely general: like `LD`. I learned
+the hard way that generality comes with a cost: performance. the `exe_INS_LD` function,
+instead of dispatching separate controllers for each opcode of the `LD` instruction tree,
+tries to handle it all in one call. 
+
+
+Enough about the CPU... what about the PPU?
 
 ### The PPU
 The PPU on real hardware naturally gets ticked with one master clock cycle as well.
@@ -57,13 +72,13 @@ def scanline_PPU_modes(self):
 
 There is also possible direct memory access during the HBLANK in GameBoy Color.
 This is fit into the scanline boundary architecture by inserting another conditional 
-function call as you can see.
+function call as you can see above.
 
 This architecture may seem rough, but it is successful for emulating almost all games on the GameBoy and GameBoy color!
 How? For the following inferred reasons (from the most obvious one to the least):
 
 - Most commercial games do not depend on cycle accuraccy.
-- The CPU already can't read from `VRAM` during the majority of the scanline.
+- The CPU already can't read from `VRAM` (which the PPU draws from) during the majority of the scanline.
 - Most games sync their routines and loops on the beginning of each scanline, this is encouraged by the GameBoy
 via available hardware interrupts.
 - Even if phase, sync problems occur; because most games ultimately sync at scanline boundaries, 
@@ -100,7 +115,28 @@ for i in range(4):
     self.pgdisplay.set_palette_at(i, GB_LCD_PALETTE_rgb[i])
 ```
 
-The DMG palette is customizable.
+The DMG palette is customizable! How? The GameBoy's "pixels" in VRAM are actually
+2 bit palette indices that refer to a palette; which are contain indices themselves that point to
+actual colors. For example:
+
+a palette can be, chosen by the program:
+
+```
+palette := [01, 11, 10, 00]
+```
+
+A pixel at vram might be:
+
+`01`
+
+Then the final colour is:
+
+```
+COLORS[palette[01]] == COLORS[11]
+```
+
+the COLORS array is programmable!
+
 
 The GameBoy Color instead uses an 16 bit surface to handle rgb555:
 
@@ -145,6 +181,8 @@ This is indeed possible via methods that can handle ticking the APU state with m
 For example, the frame sequencer ticks at a certain rate to sweep frequency and envelope, hazelnut calculates
 the minimuum remaining cycles for the sequencer edges and ticks each channel over that value.
 And of course, the waveforms of each channel must be able to advance over multiple clock cycles.
+
+The APU still has issues with popping though, which is caused by buffer underruns that I am currently trying to fix.
 
 
 ### The PyPy Runtime
