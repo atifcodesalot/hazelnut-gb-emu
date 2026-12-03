@@ -56,7 +56,8 @@ def scanline_PPU_modes(self):
 ```
 
 There is also possible direct memory access during the HBLANK in GameBoy Color.
-This is fit into 
+This is fit into the scanline boundary architecture by inserting another conditional 
+function call as you can see.
 
 This architecture may seem rough, but it is successful for emulating almost all games on the GameBoy and GameBoy color!
 How? For the following inferred reasons (from the most obvious one to the least):
