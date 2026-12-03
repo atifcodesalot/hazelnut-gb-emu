@@ -19,7 +19,7 @@ Here is an awesome demo:\
 This repo is not vibecoded: https://isvibecoded.com/
 %99 of the code and the full CPU, PPU implementations for the Gameboy and Gameboy Color are written by me only; over several months. Rarely, some functions were refactored, enchanced by AI: no code was generated from scratch, or no agentic code was used. As mentioned, the emulator was developed over months, incrementally.
 
-AI was instead used, only for; bug hunting, disassembly and rarely optimization problems. 
+as said AI was instead used, only for; bug hunting, disassembly and rarely optimization problems. 
 
 ## How to download and play
 
