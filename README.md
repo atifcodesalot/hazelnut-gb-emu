@@ -17,31 +17,9 @@ Here is an awesome demo:\
 
 ## Credits and AI usage
 This repo is not vibecoded: https://isvibecoded.com/
-%99 of the code and the full CPU, PPU implementations for the Gameboy and Gameboy Color are written by me only; over several months. Rarely, some functions were refactored, enchanced by AI: no code was generated from scratch, or no agentic code was used. The emulator was developed over months, incrementally.
+%99 of the code and the full CPU, PPU implementations for the Gameboy and Gameboy Color are written by me only; over several months. Rarely, some functions were refactored, enchanced by AI: no code was generated from scratch, or no agentic code was used. As mentioned, the emulator was developed over months, incrementally.
 
 AI was instead used, only for; bug hunting, disassembly and rarely optimization problems. 
-
-
-## Legal notice
-
-hazelnut-gb-emu is an independent, non-commercial hobby project created
-for educational and research purposes.
-
-This project is not affiliated with, authorized by, sponsored by, or endorsed
-by Nintendo Co., Ltd. or any of its subsidiaries.
-
-Nintendo, Game Boy, Pokémon, Kirby, The Legend of Zelda, and other related
-names and marks are trademarks or intellectual property of their respective
-owners.
-
-No copyrighted game ROMs, boot ROMs, firmware, encryption keys, or proprietary
-game assets are distributed with this repository. Users are responsible for
-providing any required game data from legally obtained sources.
-
-Gameplay footage and screenshots are included solely to demonstrate emulator
-compatibility. All rights to the depicted games and assets remain with their
-respective owners.
-
 
 ## How to download and play
 
@@ -112,6 +90,27 @@ All of the games (200+) that were tested for GBC is still functional though.
 - MBC1, MBC2, MBC3 (with RTC registers) and MBC5 are implemented for bank switching (MBC6, MBC7 is next :yum:).
 - It may run slower than the actual gameboy with [CPython](https://en.wikipedia.org/wiki/CPython) (60 fps normally), except if you use PyPy, then it can run x8 with ease.
 - The APU unit is still in development, but functional.
+
+#### Legal notice
+
+hazelnut-gb-emu is an independent, non-commercial hobby project created
+for educational and research purposes.
+
+This project is not affiliated with, authorized by, sponsored by, or endorsed
+by Nintendo Co., Ltd. or any of its subsidiaries.
+
+Nintendo, Game Boy, Pokémon, Kirby, The Legend of Zelda, and other related
+names and marks are trademarks or intellectual property of their respective
+owners.
+
+No copyrighted game ROMs, boot ROMs, firmware, encryption keys, or proprietary
+game assets are distributed with this repository. Users are responsible for
+providing any required game data from legally obtained sources.
+
+Gameplay footage and screenshots are included solely to demonstrate emulator
+compatibility. All rights to the depicted games and assets remain with their
+respective owners.
+
 
 
 
