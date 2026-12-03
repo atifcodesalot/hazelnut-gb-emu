@@ -77,7 +77,7 @@ function call as you can see above.
 This architecture may seem rough, but it is successful for emulating almost all games on the GameBoy and GameBoy color!
 How? For the following inferred reasons (from the most obvious one to the least):
 
-- Most commercial games do not depend on cycle accuraccy.
+- Most commercial games do not depend on cycle accuracy.
 - The CPU already can't read from `VRAM` (which the PPU draws from) during the majority of the scanline.
 - Most games sync their routines and loops on the beginning of each scanline, this is encouraged by the GameBoy
 via available hardware interrupts.
@@ -115,7 +115,7 @@ for i in range(4):
     self.pgdisplay.set_palette_at(i, GB_LCD_PALETTE_rgb[i])
 ```
 
-The DMG palette is customizable! How? The GameBoy's "pixels" in VRAM are actually
+The DMG palette is customizable! How? The GameBoy's "pixels" in `VRAM` are actually
 2 bit palette indices that refer to a palette; which are contain indices themselves that point to
 actual colors. For example:
 
@@ -125,7 +125,7 @@ a palette can be, chosen by the program:
 palette := [01, 11, 10, 00]
 ```
 
-A pixel at VRAM might be:
+A pixel at `VRAM` might be:
 
 `01`
 
@@ -153,7 +153,7 @@ the GameBoy surfaces. This is done at 60 FPS, not after each scanline end (HBLAN
 
 ### The APU
 
-The APU resamples the channels of the GameBoy and mixes them at a rate of 44100 kHz.
+The APU resamples the channels of the GameBoy and mixes them at a rate of 44100 Hz.
 
 Each channel amplitude is averaged over 96/95 clock cycles to achieve resampling.
 
@@ -208,7 +208,7 @@ people mistake the repo for being vibecoded or being slop. I used AI only and on
 of tests, commercial games, and rarely optimizing the PPU. That is all. I spent months of creating the emulation core testing games and I handwrote _everything_.
 I am saying all this because there is a such a repulsive reaction to creation with AI these days (often justifiably). My usage on AI doesn't bother me, I could have written
 dedicated debugging tools; I understand what I built and I am satisfied with what I learnt. I just wanted it to be more efficient and honestly easier. Sometimes it bothers me that I could
-have written my own disassembler, which I plan on doing soon. That's it.
+have written my own disassembler, which I plan on doing soon. 
 
 
 
