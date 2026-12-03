@@ -125,7 +125,7 @@ a palette can be, chosen by the program:
 palette := [01, 11, 10, 00]
 ```
 
-A pixel at vram might be:
+A pixel at VRAM might be:
 
 `01`
 
@@ -135,7 +135,7 @@ Then the final colour is:
 COLORS[palette[01]] == COLORS[11]
 ```
 
-the COLORS array is programmable!
+the `COLORS` array is programmable!
 
 
 The GameBoy Color instead uses an 16 bit surface to handle rgb555:
