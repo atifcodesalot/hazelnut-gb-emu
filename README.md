@@ -15,7 +15,11 @@ Here is an awesome demo:\
 <img width="166" height="310" alt="worms" src="https://github.com/user-attachments/assets/4c2cb776-6c59-4400-8981-cd7952a77afa" />
 <img width="166" height="310" alt="crystal" src="https://github.com/user-attachments/assets/2f996fde-144b-4af8-8687-81060bf9d0ed" />
 
+## Credits and AI usage
+This repo is not vibecoded: https://isvibecoded.com/
+%99 of the code and the full CPU, PPU implementations for the Gameboy and Gameboy Color are written by me only; over several months. Rarely, some functions were refactored, enchanced by AI: no code was generated from scratch, or no agentic code was used. The emulator was developed over months, incrementally.
 
+AI was instead used, only for; bug hunting, disassembly and rarely optimization problems. 
 
 
 ## Legal notice
@@ -109,10 +113,7 @@ All of the games (200+) that were tested for GBC is still functional though.
 - It may run slower than the actual gameboy with [CPython](https://en.wikipedia.org/wiki/CPython) (60 fps normally), except if you use PyPy, then it can run x8 with ease.
 - The APU unit is still in development, but functional.
 
-## Credits and AI usage
-%99 of the code and the full CPU, PPU implementations for the Gameboy and Gameboy Color are written by me only. Rarely, some functions were refactored, enchanced by AI: no code was generated from scratch, or no agentic code was used.
 
-AI was instead used extensively, only for; bug hunting, disassembly and sometimes optimization problems. 
 
 ## Known bugs
 ### GameBoy Color
