@@ -44,8 +44,19 @@ def scanline_PPU_modes(self):
     ...
     ...
     ...
+     if self.HBLANK_DMA:
+        self.handle_HBLANK_DMA()
+        # the cpu sleeps 34 or 68 clock cycles if hblank DMA happens
+        DMA_time = 32 << self.speed_mode
+        self.tick_timers(DMA_time)
+        hblank_cpu_APU_burst = (204 - DMA_time) << self.speed_mode
+    else:
+        ...
 
 ```
+
+There is also possible direct memory access during the HBLANK in GameBoy Color.
+This is fit into 
 
 This architecture may seem rough, but it is successful for emulating almost all games on the GameBoy and GameBoy color!
 How? For the following inferred reasons (from the most obvious one to the least):
@@ -99,7 +110,8 @@ self.proxy = self.pgdisplay.get_view("0")
 self.buffer = bytearray(GB_LCD_RES[0] * GB_LCD_RES[1] * 2)
 ```
 
-Because `SDL` uses double buffering, the master surface must be updated after
+Because `SDL` uses double buffering, the master surface must be updated after updating 
+the GameBoy surfaces. This is done at 60 FPS, not after each scanline end (HBLANK).
 
 
 ### The APU
