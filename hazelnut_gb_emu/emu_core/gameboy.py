@@ -267,7 +267,6 @@ class Gameboy:
 
     def frame_end(self):
         # flip the master display
-        pygame.display.flip()
         self.pyclock.tick(60)
         #
         self.CPU_APU_burst(4 - self.cpu_debt)
