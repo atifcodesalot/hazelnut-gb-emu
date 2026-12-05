@@ -1,6 +1,8 @@
 # Hazelnut :chipmunk: <img src="https://upload.wikimedia.org/wikipedia/commons/f/f2/Nintendo_Game_Boy_Logo.svg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original" style="height: 1em; vertical-align: middle;"> and <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Game_Boy_Color_logo.svg/3840px-Game_Boy_Color_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail" style="height: 1em; vertical-align: middle;"> emulator
 Hazelnut is a [Game Boy](https://en.wikipedia.org/wiki/Game_Boy) and [Game Boy Color](https://en.wikipedia.org/wiki/Game_Boy_Color) "handwritten" emulator written solo with python and pygame, mainly for learning and fun.
 
+You can look at the [architecture](https://github.com/atifcodesalot/hazelnut-gb-emu/blob/main/ARCHITECTURE.md) section to get an idea of how I built it.
+
 Here is an awesome demo:\
 <img width="320" height="289" alt="showcase3" src="https://github.com/user-attachments/assets/c9e74b37-75e3-4e88-b8ec-7293582b6ec1" />
 
@@ -15,29 +17,11 @@ Here is an awesome demo:\
 <img width="166" height="310" alt="worms" src="https://github.com/user-attachments/assets/4c2cb776-6c59-4400-8981-cd7952a77afa" />
 <img width="166" height="310" alt="crystal" src="https://github.com/user-attachments/assets/2f996fde-144b-4af8-8687-81060bf9d0ed" />
 
+## Credits and AI usage
+This repo is not vibecoded: https://isvibecoded.com/. 
+%99 of the code and the full CPU, PPU implementations for the Gameboy and Gameboy Color are written by me only; over several months. Rarely, some functions were refactored, enchanced by AI: no code was generated from scratch, or no agentic code was used. As mentioned, the emulator was developed over months, incrementally.
 
-
-
-## Legal notice
-
-hazelnut-gb-emu is an independent, non-commercial hobby project created
-for educational and research purposes.
-
-This project is not affiliated with, authorized by, sponsored by, or endorsed
-by Nintendo Co., Ltd. or any of its subsidiaries.
-
-Nintendo, Game Boy, Pokémon, Kirby, The Legend of Zelda, and other related
-names and marks are trademarks or intellectual property of their respective
-owners.
-
-No copyrighted game ROMs, boot ROMs, firmware, encryption keys, or proprietary
-game assets are distributed with this repository. Users are responsible for
-providing any required game data from legally obtained sources.
-
-Gameplay footage and screenshots are included solely to demonstrate emulator
-compatibility. All rights to the depicted games and assets remain with their
-respective owners.
-
+as said AI was instead used, only for; bug hunting, disassembly and rarely optimization problems. 
 
 ## How to download and play
 
@@ -109,10 +93,28 @@ All of the games (200+) that were tested for GBC is still functional though.
 - It may run slower than the actual gameboy with [CPython](https://en.wikipedia.org/wiki/CPython) (60 fps normally), except if you use PyPy, then it can run x8 with ease.
 - The APU unit is still in development, but functional.
 
-## Credits and AI usage
-%99 of the code and the full CPU, PPU implementations for the Gameboy and Gameboy Color are written by me only. Rarely, some functions were refactored, enchanced by AI: no code was generated from scratch, or no agentic code was used.
+#### Legal notice
 
-AI was instead used extensively, only for; bug hunting, disassembly and sometimes optimization problems. 
+hazelnut-gb-emu is an independent, non-commercial hobby project created
+for educational and research purposes.
+
+This project is not affiliated with, authorized by, sponsored by, or endorsed
+by Nintendo Co., Ltd. or any of its subsidiaries.
+
+Nintendo, Game Boy, Pokémon, Kirby, The Legend of Zelda, and other related
+names and marks are trademarks or intellectual property of their respective
+owners.
+
+No copyrighted game ROMs, boot ROMs, firmware, encryption keys, or proprietary
+game assets are distributed with this repository. Users are responsible for
+providing any required game data from legally obtained sources.
+
+Gameplay footage and screenshots are included solely to demonstrate emulator
+compatibility. All rights to the depicted games and assets remain with their
+respective owners.
+
+
+
 
 ## Known bugs
 ### GameBoy Color
