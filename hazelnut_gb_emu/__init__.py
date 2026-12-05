@@ -5,7 +5,7 @@ import pygame
 import os
 
 __author__ = "Burzum"
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 
 
 HOME_PATH = pathlib.Path.home()
